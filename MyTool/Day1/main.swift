@@ -291,5 +291,9 @@
 //sc.configure()
 //sc.finish()
 
-task5()
+//task5()
+//task6_1()
+//task6_2()
+//task3_1()
+task3_2()
 
