@@ -183,11 +183,52 @@ struct Member : Greetable{
     let name: String
 }
 
+class FileSession{
+    let fileName : String
+    
+    init(fileName: String) {
+        self.fileName = fileName
+        print("Opened \(fileName)")
+    }
+    
+    deinit{
+        print("Closed \(fileName)")
+    }
+}
 
+func task7_1(){
+    var session: FileSession? = FileSession(fileName: "spiritual.png")
+    session = nil // when the reference is assigned nil it's deinit will be executed
+}
 
+class Person{
+    var apartment: Apartment?
+    init(){
+        print("Person is created")
+    }
+    deinit{
+        print("Person is destructed")
+    }
+}
 
+class Apartment{
+    weak var tenant: Person?
+    init(){
+        print("Apartment is created")
+    }
+    deinit{
+        print("Apartment is destructed")
+    }
+}
 
-
-
-
-
+func task7_2(){
+    var person: Person? = Person()
+    
+    var apartment: Apartment? = Apartment()
+    
+    person?.apartment = apartment
+    apartment?.tenant = person
+    
+    person = nil
+    apartment = nil
+}
