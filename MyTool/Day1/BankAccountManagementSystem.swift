@@ -15,6 +15,7 @@ class BankAccountManagementSystem {
         case insufficientBalance
         case accountAlreadyExists
         case sameAccountTransfer
+        case minimumBalance
     }
     
     // 2. Protocol describing account behavior
@@ -80,6 +81,10 @@ class BankAccountManagementSystem {
             }
             guard initialDeposit >= 0 else {
                 throw BankingError.invalidAmount
+            }
+            
+            guard accountType == AccountType.SAVINGS , initialDeposit >= 5000 else {
+                throw BankingError.minimumBalance
             }
             
             let account = BankAccount(
@@ -184,6 +189,8 @@ class BankAccountManagementSystem {
             print("Error: Account already exists!")
         case BankingError.sameAccountTransfer:
             print("Error: Cannot transfer to the same account!")
+        case BankingError.minimumBalance:
+            print("Error : Minimum balance required for savings account")
         default:
             print("Unexpected error!")
         }
