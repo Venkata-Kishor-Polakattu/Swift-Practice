@@ -297,4 +297,7 @@
 //task3_1()
 //task3_2()
 //task7_1()
-task7_2()
+//task7_2()
+
+let bankSystem = BankAccountManagementSystem()
+bankSystem.main()
