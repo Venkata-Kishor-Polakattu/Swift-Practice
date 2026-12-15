@@ -37,11 +37,7 @@ class AccountManager {
             throw BankingError.accountNotFound
         }
         try account.deposit(amount)
-        let transactionId = UUID().uuidString
-        let transaction = Transaction(id: transactionId,
-                                      transactionType: TransactionType.DEPOSIT.rawValue,
-                                      amount: amount)
-        account.transactions[transactionId] = transaction
+        addTransaction(account: account, transactionType: .DEPOSIT, amount: amount)
         print("Deposit successful! New balance: \(account.balance.currency)")
     }
     
@@ -58,16 +54,22 @@ class AccountManager {
         }
     }
     
+    func searchByName(_ name : String){
+        let matchedAccounts = accounts.filter{ $0.value.accountHolder.contains(name)}
+        guard !matchedAccounts.isEmpty else {
+            print("No matching Account Holders found")
+            return
+        }
+        
+        displayAccounts(givenAccounts: matchedAccounts)
+    }
+    
     func withdrawMoney(accountNumber: Int, amount: Float) throws {
         guard let account = findAccount(accountNumber) else {
             throw BankingError.accountNotFound
         }
         try account.withdraw(amount)
-        let transactionId = UUID().uuidString
-        let transaction = Transaction (id: transactionId,
-                                       transactionType: TransactionType.WITHDRAW.rawValue,
-                                       amount: amount)
-        account.transactions[transactionId] = transaction
+        addTransaction(account: account, transactionType: .WITHDRAW, amount: amount)
         print("Withdrawal successful! Remaining balance: \(account.balance.currency)")
     }
     
@@ -90,7 +92,18 @@ class AccountManager {
         // Validate before changing either account.
         try sender.withdraw(amount)
         try receiver.deposit(amount)
+        
+        addTransaction(account: sender, transactionType: .TRANSFER, amount: amount, toAccount: receiverNumber)
         print("Transfer successful!")
+    }
+    
+    func addTransaction(account: BankAccount, transactionType: TransactionType, amount: Float, toAccount: Int? = nil){
+        let transactionId = UUID().uuidString
+        let transaction = Transaction(id: transactionId,
+                                      transactionType: transactionType.rawValue,
+                                      amount: amount,
+                                      toAccount: toAccount)
+        account.transactions[transactionId] = transaction
     }
     
     func displayAccount(_ accountNumber: Int) {
@@ -101,17 +114,21 @@ class AccountManager {
         account.displayDetails()
     }
     
-    func displayAllAccounts() {
-        guard !accounts.isEmpty else {
+    func displayAllAccounts(){
+        displayAccounts(givenAccounts: accounts)
+    }
+    
+    func displayAccounts(givenAccounts: [Int: BankAccount]) {
+        guard !givenAccounts.isEmpty else {
             print("No accounts available.")
             return
         }
         
         print("\nACCOUNT NUMBER    ACCOUNT TYPE   NAME          BALANCE ")
-        for account in accounts.values.sorted(by: {
+        for account in givenAccounts.values.sorted(by: {
             $0.accountNumber < $1.accountNumber
         }) {
-            print("\(account.accountNumber)   \(account.accountType)  \(account.accountHolder)  \(account.balance.currency)")
+            print("\(account.accountNumber)            \(account.accountType)        \(account.accountHolder)       \(account.balance.currency)")
         }
     }
 }

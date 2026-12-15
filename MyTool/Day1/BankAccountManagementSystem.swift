@@ -68,7 +68,8 @@ class BankAccountManagementSystem {
                                    5. Transfer Money
                                    6. Display All Accounts
                                    7. Show Transaction History
-                                   8. Exit
+                                   8. Search By Name
+                                   9. Exit
                                    Enter your choice:
                                    """)
             
@@ -192,6 +193,11 @@ class BankAccountManagementSystem {
                     print("Invalid account number!")
                 }
             case 8:
+                print("Enter Name you wanna search:")
+                let name = readLine() ?? ""
+                bank.searchByName(name)
+                
+            case 9:
                 isRunning = false
                 print("Thank you for using our banking application!")
                 
