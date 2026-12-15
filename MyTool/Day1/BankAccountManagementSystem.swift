@@ -9,158 +9,12 @@ import Foundation
 
 class BankAccountManagementSystem {
     // 1. Custom banking errors
-    enum BankingError: Error {
-        case accountNotFound
-        case invalidAmount
-        case insufficientBalance
-        case accountAlreadyExists
-        case sameAccountTransfer
-        case minimumBalance
-    }
     
     // 2. Protocol describing account behavior
-    protocol AccountOperations {
-        func deposit(_ amount: Double) throws
-        func withdraw(_ amount: Double) throws
-        func displayDetails()
-    }
     
     // 3. Account class
-    class BankAccount: AccountOperations {
-        let accountNumber: Int
-        let accountHolder: String
-        private(set) var balance: Double
-        let accountType : String
-        
-        init(accountNumber: Int, accountHolder: String, balance: Double, accountType: AccountType) {
-            self.accountNumber = accountNumber
-            self.accountHolder = accountHolder
-            self.balance = balance
-            self.accountType = accountType.rawValue
-        }
-        
-        func deposit(_ amount: Double) throws {
-            guard amount > 0 else {
-                throw BankingError.invalidAmount
-            }
-            balance += amount
-        }
-        
-        func withdraw(_ amount: Double) throws {
-            guard amount > 0 else {
-                throw BankingError.invalidAmount
-            }
-            guard amount <= balance else {
-                throw BankingError.insufficientBalance
-            }
-            balance -= amount
-        }
-        
-        func displayDetails() {
-            print("--------------------------------")
-            print("Account Number : \(accountNumber)")
-            print("Account Type : \(accountType)")
-            print("Account Holder : \(accountHolder)")
-            print("Balance        : \(balance.currency)")
-            print("--------------------------------")
-        }
-        
-        deinit {
-            print("Account \(accountNumber) released from memory")
-        }
-    }
     
     // 5. Account manager
-    class AccountManager {
-        private var accounts: [Int: BankAccount] = [:]
-        
-        func createAccount(name: String, accountNumber: Int,
-                           initialDeposit: Double, accountType: AccountType) throws {
-            guard accounts[accountNumber] == nil else {
-                throw BankingError.accountAlreadyExists
-            }
-            guard initialDeposit >= 0 else {
-                throw BankingError.invalidAmount
-            }
-            
-            guard accountType == AccountType.SAVINGS , initialDeposit >= 5000 else {
-                throw BankingError.minimumBalance
-            }
-            
-            let account = BankAccount(
-                accountNumber: accountNumber,
-                accountHolder: name,
-                balance: initialDeposit,
-                accountType: accountType
-            )
-            accounts[accountNumber] = account
-            print("Account created successfully!")
-        }
-        
-        func findAccount(_ accountNumber: Int) -> BankAccount? {
-            accounts[accountNumber]
-        }
-        
-        func depositMoney(accountNumber: Int, amount: Double) throws {
-            guard let account = findAccount(accountNumber) else {
-                throw BankingError.accountNotFound
-            }
-            try account.deposit(amount)
-            print("Deposit successful! New balance: \(account.balance.currency)")
-        }
-        
-        func withdrawMoney(accountNumber: Int, amount: Double) throws {
-            guard let account = findAccount(accountNumber) else {
-                throw BankingError.accountNotFound
-            }
-            try account.withdraw(amount)
-            print("Withdrawal successful! Remaining balance: \(account.balance.currency)")
-        }
-        
-        func transferMoney(from senderNumber: Int, to receiverNumber: Int,
-                           amount: Double) throws {
-            guard senderNumber != receiverNumber else {
-                throw BankingError.sameAccountTransfer
-            }
-            guard let sender = findAccount(senderNumber),
-                  let receiver = findAccount(receiverNumber) else {
-                throw BankingError.accountNotFound
-            }
-            guard amount > 0 else {
-                throw BankingError.invalidAmount
-            }
-            guard sender.balance >= amount else {
-                throw BankingError.insufficientBalance
-            }
-            
-            // Validate before changing either account.
-            try sender.withdraw(amount)
-            try receiver.deposit(amount)
-            print("Transfer successful!")
-        }
-        
-        func displayAccount(_ accountNumber: Int) {
-            guard let account = findAccount(accountNumber) else {
-                print("Account not found!")
-                return
-            }
-            account.displayDetails()
-        }
-        
-        func displayAllAccounts() {
-            guard !accounts.isEmpty else {
-                print("No accounts available.")
-                return
-            }
-            
-            print("\nACCOUNT NUMBER    ACCOUNT TYPE   NAME          BALANCE ")
-            for account in accounts.values.sorted(by: {
-                $0.accountNumber < $1.accountNumber
-            }) {
-                print("\(account.accountNumber)   \(account.accountType)  \(account.accountHolder)  \(account.balance.currency)")
-            }
-        }
-    }
     
     // 6. Closure-based transaction wrapper
     func performTransaction(
@@ -190,17 +44,12 @@ class BankAccountManagementSystem {
         case BankingError.sameAccountTransfer:
             print("Error: Cannot transfer to the same account!")
         case BankingError.minimumBalance:
-            print("Error : Minimum balance required for savings account")
+            print("Error : 5000 Minimum balance required for savings account ")
         default:
             print("Unexpected error!")
         }
     }
     
-    enum AccountType : String, Identifiable {
-        case SAVINGS = "SAVINGS"
-        case CURRENT = "CURRENT"
-        var id : String {rawValue}
-    }
     // 8. Main menu
     func main(){
         let bank = AccountManager()
@@ -218,7 +67,8 @@ class BankAccountManagementSystem {
                                    4. Withdraw Money
                                    5. Transfer Money
                                    6. Display All Accounts
-                                   7. Exit
+                                   7. Show Transaction History
+                                   8. Exit
                                    Enter your choice:
                                    """)
             
@@ -247,7 +97,7 @@ class BankAccountManagementSystem {
                 }
                 
                 print("Enter initial deposit:")
-                guard let amount = Double(readLine() ?? "") else {
+                guard let amount = Float(readLine() ?? "") else {
                     print("Invalid amount!")
                     continue
                 }
@@ -275,7 +125,7 @@ class BankAccountManagementSystem {
                     continue
                 }
                 print("Enter deposit amount:")
-                guard let amount = Double(readLine() ?? "") else {
+                guard let amount = Float(readLine() ?? "") else {
                     print("Invalid amount!")
                     continue
                 }
@@ -293,7 +143,7 @@ class BankAccountManagementSystem {
                     continue
                 }
                 print("Enter withdrawal amount:")
-                guard let amount = Double(readLine() ?? "") else {
+                guard let amount = Float(readLine() ?? "") else {
                     print("Invalid amount!")
                     continue
                 }
@@ -316,7 +166,7 @@ class BankAccountManagementSystem {
                     continue
                 }
                 print("Enter transfer amount:")
-                guard let amount = Double(readLine() ?? "") else {
+                guard let amount = Float(readLine() ?? "") else {
                     print("Invalid amount!")
                     continue
                 }
@@ -329,8 +179,19 @@ class BankAccountManagementSystem {
                 
             case 6:
                 bank.displayAllAccounts()
-                
+            
             case 7:
+                print("Enter account number:")
+                if let accountNumber = Int(readLine() ?? "") {
+                    performTransaction(operation: {
+                        try bank.showTransactionsHistory(accountNumber)
+                    }, completion: {success in
+                        if success {print("Successfully fetced transactions")}
+                    })
+                } else {
+                    print("Invalid account number!")
+                }
+            case 8:
                 isRunning = false
                 print("Thank you for using our banking application!")
                 
@@ -342,7 +203,7 @@ class BankAccountManagementSystem {
 }
 
 // 4. Extension for currency formatting
-extension Double {
+extension Float {
     var currency: String {
         String(format: "₹%.2f", self)
     }

@@ -16,28 +16,28 @@ enum BankingError2 : Error{
 }
 
 protocol AccountOperations2{
-    func deposit(_ amount : Double) throws
-    func withdraw(_ amount : Double) throws
+    func deposit(_ amount : Float) throws
+    func withdraw(_ amount : Float) throws
     func displayDetails()
 }
 
 class BankAccount2 : AccountOperations2{
     let acountNumber : Int
     let accountHolder : String
-    private(set) var balance : Double
+    private(set) var balance : Float
     
-    init(accountNumber : Int, accountHolder : String, balance : Double){
+    init(accountNumber : Int, accountHolder : String, balance : Float){
         self.acountNumber = accountNumber
         self.accountHolder = accountHolder
         self.balance = balance
     }
     
-    func deposit(_ amount: Double) throws {
+    func deposit(_ amount: Float) throws {
         guard amount > 0 else {throw BankingError2.invalidAmount}
         balance += amount
     }
     
-    func withdraw(_ amount: Double) throws {
+    func withdraw(_ amount: Float) throws {
         guard amount > 0 else {throw BankingError2.invalidAmount}
         
         guard amount <= balance else {throw BankingError2.insufficientBalance}
@@ -57,7 +57,7 @@ class BankAccount2 : AccountOperations2{
     }
 }
 
-extension Double{
+extension Float{
     var myCurrency: String {
         String(format: "₹%.2f", self)
     }
@@ -66,7 +66,7 @@ extension Double{
 class AccountManager2{
     private var accounts : [Int : BankAccount2] = [:]
     
-    func createAccount(accountNumber : Int, accountHolder : String, initialDeposit : Double) throws {
+    func createAccount(accountNumber : Int, accountHolder : String, initialDeposit : Float) throws {
         //check if the account already exists
         guard accounts[accountNumber] == nil else {
             throw BankingError2.accountAlreadyExists
@@ -88,7 +88,7 @@ class AccountManager2{
         accounts[accountNumber]
     }
     
-    func depositMoney(accountNumber : Int, amount : Double) throws {
+    func depositMoney(accountNumber : Int, amount : Float) throws {
         //check account present are not
         guard let account = findAccount(accountNumber) else {
             throw BankingError2.accountNotFound
@@ -98,7 +98,7 @@ class AccountManager2{
         print("Deposited Successfully, total amount : \(account.balance.myCurrency)")
     }
     
-    func withDrawMoney(accountNumber : Int, amount : Double) throws {
+    func withDrawMoney(accountNumber : Int, amount : Float) throws {
         //check account number presence
         guard let account = findAccount(accountNumber) else {
             throw BankingError2.accountNotFound
@@ -108,7 +108,7 @@ class AccountManager2{
         print("Withdrawed successfully current balance : \(account.balance.myCurrency)")
      }
     
-    func transferMoney(senderAccountNumber : Int, receiverAcountNumber : Int, amount : Double)throws{
+    func transferMoney(senderAccountNumber : Int, receiverAcountNumber : Int, amount : Float)throws{
         //check self transferring
         guard senderAccountNumber != receiverAcountNumber else {
             throw BankingError2.sameAccountTransfer
