@@ -11,6 +11,7 @@
     ],
   },
   "files": [
+    { "path": ".gitignore.md" },
     { "kind": "folder", "path": "MyTool", "target-membership": [ "MyTool" ] },
     {
       "kind": "group",
