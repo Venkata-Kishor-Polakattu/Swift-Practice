@@ -185,12 +185,10 @@ import Playgrounds
     
     //print(students[1])
     
-//    let nums = [2,4,3,1,5,6]
-//    //print(nums[7])
-//    for number in nums[2...]{
-//        print(number)
-//    }
-    
+    let nums = [2,4,3,1,5,6]
+    print(nums.sorted{$0 > $1})
+    let asecnding = nums.sorted(by: {(a: Int, b: Int) -> Bool in return a < b})
+    print(asecnding)
     
     enum Subjects{
         case Java
