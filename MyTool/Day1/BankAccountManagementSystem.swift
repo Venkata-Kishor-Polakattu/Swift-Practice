@@ -28,6 +28,7 @@ class BankAccount: AccountOperations {
     let accountNumber: Int
     let accountHolder: String
     private(set) var balance: Double
+    let accountType : String
 
     init(accountNumber: Int, accountHolder: String, balance: Double) {
         self.accountNumber = accountNumber
