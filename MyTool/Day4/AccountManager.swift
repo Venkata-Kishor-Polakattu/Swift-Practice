@@ -1,6 +1,24 @@
 import Foundation
 
-class AccountManager {
+class AccountManager : InterestCalculating{
+    let ANNUAL_RATE : Float = 2.7
+    func calculateDailyInterest(_ accountNumber: Int)throws -> Float {
+        //interest is not applicable for current accounts
+        guard let account = findAccount(accountNumber) else {
+           throw BankingError.accountNotFound
+        }
+        
+        guard account.accountType == AccountType.SAVINGS.rawValue else{
+            print("Interest is not applicable for current account")
+            return 0;
+        }
+        
+        //as per EOD interest calculation logic
+        let interest  = (account.balance * (ANNUAL_RATE / 100) ) / 365
+        try account.deposit(interest)
+        return interest
+    }
+    
     private var accounts: [Int: BankAccount] = [:]
     
     func createAccount(name: String, accountNumber: Int,

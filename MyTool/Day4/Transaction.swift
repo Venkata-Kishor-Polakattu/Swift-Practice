@@ -1,10 +1,3 @@
-//
-//  Transaction.swift
-//  MyTool
-//
-//  Created by SRIKANTH CS on 15/12/26.
-//
-
 //Day - 4 : task - 3
 import Foundation
 

@@ -69,7 +69,8 @@ class BankAccountManagementSystem {
                                    6. Display All Accounts
                                    7. Show Transaction History
                                    8. Search By Name
-                                   9. Exit
+                                   9. Calculate Interest
+                                   10. Exit
                                    Enter your choice:
                                    """)
             
@@ -85,6 +86,10 @@ class BankAccountManagementSystem {
                 guard let accountType = readLine(),
                       let realType = AccountType(rawValue: accountType) else {
                     print("Invalid Account type")
+                    continue
+                }
+                guard !accountType.trimmed.isEmpty else {
+                    print("Empty Input is not allowed")
                     continue
                 }
                 
@@ -198,6 +203,19 @@ class BankAccountManagementSystem {
                 bank.searchByName(name)
                 
             case 9:
+                print("Enter the Account Number:")
+                guard let accountNumber = Int(readLine() ?? "") else {
+                    print("Invalid account number!")
+                    continue
+                }
+                var interest : Float?
+                performTransaction(operation: {
+                    interest = try bank.calculateDailyInterest(accountNumber)
+                }, completion: {success in
+                    if success {print("\(interest!) Interest amount is added")}
+                })
+                
+            case 10:
                 isRunning = false
                 print("Thank you for using our banking application!")
                 
